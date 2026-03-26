@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi des Candidatures – Omar Sentissi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f8f9fc;
+  --white:#ffffff;
+  --surface:#f0f2f8;
+  --border:#e2e5ef;
+  --border2:#d0d4e3;
+  --text:#1a1d2e;
+  --muted:#6b7280;
+  --accent:#4f46e5;
+  --accent-light:#ede9fe;
+  --blue:#2563eb;--blue-bg:#eff6ff;--blue-text:#1d4ed8;
+  --orange:#d97706;--orange-bg:#fffbeb;--orange-text:#b45309;
+  --red:#dc2626;--red-bg:#fef2f2;--red-text:#b91c1c;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-text:#15803d;
+  --gray-bg:#f9fafb;--gray-text:#374151;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.08),0 2px 4px -1px rgba(0,0,0,.04);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{background:var(--white);border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:1.5rem;position:sticky;top:0;height:100vh}
+.sidebar-logo{padding:.5rem .75rem}
+.logo-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.logo-sub{font-size:.7rem;color:var(--muted);margin-top:2px;font-weight:400}
+.sidebar-section-title{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 .75rem;margin-bottom:.25rem}
+.nav-item{display:flex;align-items:center;gap:.6rem;padding:.55rem .75rem;border-radius:8px;cursor:pointer;transition:all .15s;color:var(--muted);font-size:.825rem;font-weight:500;border:none;background:transparent;width:100%;text-align:left}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:var(--accent-light);color:var(--accent);font-weight:600}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--surface);color:var(--muted);font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:99px}
+.nav-item.active .nav-badge{background:var(--accent);color:white}
+.sidebar-footer{margin-top:auto;padding:.75rem;background:var(--surface);border-radius:10px}
+.sidebar-footer-name{font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;color:var(--text)}
+.sidebar-footer-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+
+/* MAIN */
+.main{padding:2rem 2.5rem;display:flex;flex-direction:column;gap:1.75rem;max-width:1000px}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.page-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+.page-sub{font-size:.825rem;color:var(--muted);margin-top:4px;font-weight:400}
+.header-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:8px;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid transparent;white-space:nowrap}
+.btn-primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn-primary:hover{background:#4338ca}
+.btn-outline{background:white;color:var(--text);border-color:var(--border2)}
+.btn-outline:hover{background:var(--surface);border-color:var(--border2)}
+.btn-ghost{background:transparent;color:var(--muted);border-color:transparent}
+.btn-ghost:hover{background:var(--surface);color:var(--text)}
+.btn-danger{background:var(--red-bg);color:var(--red-text);border-color:#fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn svg{width:13px;height:13px}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.875rem}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.25rem;box-shadow:var(--shadow)}
+.stat-label{font-size:.72rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+.stat-value{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;line-height:1;color:var(--text)}
+.stat-sub{font-size:.7rem;color:var(--muted);margin-top:.3rem}
+.stat-card.blue .stat-value{color:var(--blue)}
+.stat-card.orange .stat-value{color:var(--orange)}
+.stat-card.red .stat-value{color:var(--red)}
+.stat-card.green .stat-value{color:var(--green)}
+
+/* PROGRESS BAR */
+.progress-row{display:flex;gap:.5rem;margin-top:.75rem;height:5px;border-radius:99px;overflow:hidden;background:var(--surface)}
+.progress-seg{height:100%;transition:width .4s ease}
+
+/* PANEL */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.panel-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.panel-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--text)}
+
+/* FORM */
+.add-form{padding:1.25rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:.75rem;align-items:end}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.field label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.55rem .8rem;font-family:'Inter',sans-serif;font-size:.825rem;outline:none;transition:border-color .15s, box-shadow .15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1);background:white}
+select option{background:white}
+textarea{resize:vertical;min-height:60px}
+
+/* SEARCH + FILTERS */
+.controls{padding:.875rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap svg{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--muted)}
+.search-wrap input{padding-left:2.1rem;background:var(--surface)}
+.filter-pills{display:flex;gap:.4rem;flex-wrap:wrap}
+.pill{padding:.3rem .75rem;border-radius:99px;font-size:.75rem;font-weight:500;cursor:pointer;border:1px solid var(--border);background:white;color:var(--muted);transition:all .15s}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.active{background:var(--accent);color:white;border-color:var(--accent)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--surface)}
+th{text-align:left;padding:.7rem 1.25rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+td{padding:.85rem 1.25rem;border-top:1px solid var(--border);vertical-align:middle}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:#fafbfd}
+.company-cell .co-name{font-weight:600;font-size:.875rem;color:var(--text)}
+.company-cell .co-role{font-size:.75rem;color:var(--muted);margin-top:2px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.28rem .65rem;border-radius:6px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.badge-envoye{background:var(--blue-bg);color:var(--blue-text)}
+.badge-entretien{background:var(--orange-bg);color:var(--orange-text)}
+.badge-refus{background:var(--red-bg);color:var(--red-text)}
+.badge-offre{background:var(--green-bg);color:var(--green-text)}
+
+/* STATUS SELECT IN TABLE */
+.status-sel{background:transparent;border:none;font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;cursor:pointer;padding:0;outline:none;color:inherit}
+
+/* NOTES CELL */
+.notes-cell{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem;color:var(--muted)}
+.notes-cell.has-note{color:var(--text)}
+.date-cell{font-size:.78rem;color:var(--muted);white-space:nowrap}
+
+/* ACTION BTNS */
+.action-btns{display:flex;gap:.3rem}
+.icon-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;background:transparent;border:1px solid var(--border);color:var(--muted);transition:all .15s}
+.icon-btn:hover{background:var(--surface);color:var(--text)}
+.icon-btn.del:hover{background:var(--red-bg);color:var(--red-text);border-color:#fecaca}
+.icon-btn svg{width:13px;height:13px}
+
+/* EMPTY */
+.empty{padding:3.5rem 2rem;text-align:center;color:var(--muted)}
+.empty-icon{font-size:2rem;margin-bottom:.75rem;opacity:.3}
+.empty-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;color:var(--muted)}
+.empty-sub{font-size:.78rem;margin-top:.3rem}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(15,18,30,.5);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(2px)}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:white;border-radius:16px;padding:1.75rem;width:460px;max-width:calc(100vw - 2rem);transform:translateY(8px) scale(.98);transition:transform .2s;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-bg.open .modal{transform:translateY(0) scale(1)}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:1.25rem;color:var(--text)}
+.modal-actions{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.25rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1d2e;color:white;padding:.7rem 1.2rem;border-radius:10px;font-size:.8rem;font-weight:500;z-index:300;transform:translateY(10px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:1.25rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .form-grid .btn-primary{grid-column:1/-1}
+  th:nth-child(5),td:nth-child(5){display:none}
+}
+@media(max-width:560px){.stats-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">Omar Sentissi</div>
+      <div class="logo-sub">MS Stratégies Digitales · Audencia</div>
+    </div>
+    <div>
+      <div class="sidebar-section-title">Navigation</div>
+      <button class="nav-item active" onclick="showView('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Tableau de bord
+        <span class="nav-badge" id="nav-total">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('dashboard');setFilter('envoye')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+        Postulé
+        <span class="nav-badge" id="nav-envoye">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('dashboard');setFilter('entretien')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Entretiens
+        <span class="nav-badge" id="nav-entretien">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('dashboard');setFilter('offre')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Offres reçues
+        <span class="nav-badge" id="nav-offre">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('dashboard');setFilter('refus')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        Refus
+        <span class="nav-badge" id="nav-refus">0</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-name">Alternance Sep. 2026</div>
+      <div class="sidebar-footer-sub">Marketing Digital · 12 mois · IDF</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="view-dashboard">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Suivi des candidatures</div>
+        <div class="page-sub" id="page-sub-text">Chargement…</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" onclick="exportCSV()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exporter CSV
+        </button>
+        <button class="btn btn-danger" onclick="deleteAll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Tout supprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total</div>
+        <div class="stat-value" id="s-total">0</div>
+        <div class="stat-sub">candidatures envoyées</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Entretiens</div>
+        <div class="stat-value" id="s-entretien">0</div>
+        <div class="stat-sub">convocations reçues</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Refus</div>
+        <div class="stat-value" id="s-refus">0</div>
+        <div class="stat-sub">candidatures refusées</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Taux de succès</div>
+        <div class="stat-value" id="s-taux">—</div>
+        <div class="stat-sub" id="s-taux-sub">entretiens / total</div>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-row" id="progress-bar" title="Répartition des candidatures"></div>
+
+    <!-- ADD PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Ajouter une candidature</div>
+      </div>
+      <div class="add-form">
+        <div class="form-grid">
+          <div class="field">
+            <label>Entreprise</label>
+            <input type="text" id="inp-company" placeholder="ex: Amazon, Google…">
+          </div>
+          <div class="field">
+            <label>Poste</label>
+            <input type="text" id="inp-role" placeholder="ex: Alternance Digital Marketing">
+          </div>
+          <div class="field">
+            <label>Statut</label>
+            <select id="inp-status">
+              <option value="envoye">📤 Candidature envoyée</option>
+              <option value="entretien">🎯 Entretien</option>
+              <option value="offre">✅ Offre reçue</option>
+              <option value="refus">❌ Refus</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="inp-date">
+          </div>
+          <button class="btn btn-primary" onclick="addEntry()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Ajouter
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIST PANEL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Mes candidatures</div>
+        <div style="font-size:.75rem;color:var(--muted)" id="count-label">0 résultat</div>
+      </div>
+      <div class="controls">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-inp" placeholder="Rechercher une entreprise…" oninput="render()">
+        </div>
+        <div class="filter-pills">
+          <span class="pill active" data-f="all" onclick="setFilter('all')">Tout</span>
+          <span class="pill" data-f="envoye" onclick="setFilter('envoye')">📤 Envoyé</span>
+          <span class="pill" data-f="entretien" onclick="setFilter('entretien')">🎯 Entretien</span>
+          <span class="pill" data-f="offre" onclick="setFilter('offre')">✅ Offre</span>
+          <span class="pill" data-f="refus" onclick="setFilter('refus')">❌ Refus</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Entreprise / Poste</th>
+              <th>Statut</th>
+              <th>Date</th>
+              <th>Notes</th>
+              <th style="width:80px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- NOTES MODAL -->
+<div class="modal-bg" id="modal" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Notes · Entreprise</div>
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="modal-notes" rows="5" placeholder="Contact RH, date d'entretien, impressions, suivi…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveNotes()">Sauvegarder</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('candidatures_omar') || '[]');
+let currentFilter = 'all';
+let editingId = null;
+
+const statusCfg = {
+  envoye:    {label:'Candidature envoyée', cls:'badge-envoye',    color:'#2563eb'},
+  entretien: {label:'Entretien',           cls:'badge-entretien', color:'#d97706'},
+  refus:     {label:'Refus',               cls:'badge-refus',     color:'#dc2626'},
+  offre:     {label:'Offre reçue',         cls:'badge-offre',     color:'#16a34a'},
+};
+
+function save(){ localStorage.setItem('candidatures_omar', JSON.stringify(data)); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function addEntry(){
+  const company = document.getElementById('inp-company').value.trim();
+  const role    = document.getElementById('inp-role').value.trim();
+  const status  = document.getElementById('inp-status').value;
+  const date    = document.getElementById('inp-date').value;
+  if(!company){ document.getElementById('inp-company').focus(); toast('⚠️ Nom de l\'entreprise requis'); return; }
+  data.unshift({ id: Date.now(), company, role: role||'Alternance', status, date: date||today(), notes:'' });
+  save(); render();
+  document.getElementById('inp-company').value='';
+  document.getElementById('inp-role').value='';
+  toast('✅ Candidature ajoutée — ' + company);
+}
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+
+function formatDate(d){
+  if(!d) return '—';
+  const [y,m,day] = d.split('-');
+  return day+'/'+m+'/'+y;
+}
+
+function changeStatus(id, val){
+  const e = data.find(x=>x.id===id);
+  if(e){ e.status=val; save(); render(); }
+}
+
+function deleteEntry(id){
+  const e = data.find(x=>x.id===id);
+  if(!e) return;
+  if(confirm('Supprimer la candidature « '+e.company+' » ?')){
+    data = data.filter(x=>x.id!==id);
+    save(); render(); toast('🗑 Candidature supprimée');
+  }
+}
+
+function deleteAll(){
+  if(data.length===0){ toast('Aucune candidature à supprimer'); return; }
+  if(confirm('Supprimer toutes les '+data.length+' candidatures ? Cette action est irréversible.')){
+    data=[]; save(); render(); toast('🗑 Toutes les candidatures supprimées');
+  }
+}
+
+function openNotes(id){
+  const e = data.find(x=>x.id===id);
+  if(!e) return;
+  editingId=id;
+  document.getElementById('modal-title').textContent='Notes · '+e.company;
+  document.getElementById('modal-notes').value=e.notes||'';
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('modal-notes').focus(),200);
+}
+
+function saveNotes(){
+  const e = data.find(x=>x.id===editingId);
+  if(e){ e.notes=document.getElementById('modal-notes').value; save(); render(); }
+  closeModal(); toast('📝 Notes sauvegardées');
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('open'); editingId=null; }
+function closeModalBg(e){ if(e.target.id==='modal') closeModal(); }
+
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.toggle('active',p.dataset.f===f));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[0].classList.add('active');
+  render();
+}
+
+function showView(v){ }
+
+function exportCSV(){
+  if(data.length===0){ toast('Aucune donnée à exporter'); return; }
+  const headers=['Entreprise','Poste','Statut','Date','Notes'];
+  const rows=data.map(d=>[d.company,d.role,statusCfg[d.status]?.label||d.status,d.date,d.notes||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  const csv='data:text/csv;charset=utf-8,'+encodeURIComponent([headers.join(','),...rows].join('\n'));
+  const a=document.createElement('a'); a.href=csv; a.download='candidatures_omar.csv'; a.click();
+  toast('📥 Export CSV téléchargé');
+}
+
+function render(){
+  const search = document.getElementById('search-inp').value.toLowerCase();
+  const filtered = data.filter(d=>{
+    const mf = currentFilter==='all'||d.status===currentFilter;
+    const ms = !search||d.company.toLowerCase().includes(search)||d.role.toLowerCase().includes(search);
+    return mf&&ms;
+  });
+
+  // Stats
+  const total   = data.length;
+  const nEntret = data.filter(d=>d.status==='entretien').length;
+  const nRefus  = data.filter(d=>d.status==='refus').length;
+  const nOffre  = data.filter(d=>d.status==='offre').length;
+  const nEnvoye = data.filter(d=>d.status==='envoye').length;
+  const taux    = total>0 ? Math.round((nEntret+nOffre)/total*100) : null;
+
+  document.getElementById('s-total').textContent    = total;
+  document.getElementById('s-entretien').textContent = nEntret;
+  document.getElementById('s-refus').textContent    = nRefus;
+  document.getElementById('s-taux').textContent     = taux!==null ? taux+'%' : '—';
+  document.getElementById('s-taux-sub').textContent = taux!==null ? `${nEntret+nOffre} réponses positives` : 'en attente de données';
+
+  document.getElementById('nav-total').textContent    = total;
+  document.getElementById('nav-envoye').textContent   = nEnvoye;
+  document.getElementById('nav-entretien').textContent = nEntret;
+  document.getElementById('nav-offre').textContent    = nOffre;
+  document.getElementById('nav-refus').textContent    = nRefus;
+
+  // Progress bar
+  const pb = document.getElementById('progress-bar');
+  if(total>0){
+    const pct = v => (v/total*100).toFixed(1)+'%';
+    pb.innerHTML = [
+      `<div class="progress-seg" style="width:${pct(nEnvoye)};background:#2563eb" title="Envoyé: ${nEnvoye}"></div>`,
+      `<div class="progress-seg" style="width:${pct(nEntret)};background:#d97706" title="Entretien: ${nEntret}"></div>`,
+      `<div class="progress-seg" style="width:${pct(nOffre)};background:#16a34a" title="Offre: ${nOffre}"></div>`,
+      `<div class="progress-seg" style="width:${pct(nRefus)};background:#dc2626" title="Refus: ${nRefus}"></div>`,
+    ].join('');
+  } else { pb.innerHTML=''; }
+
+  const now = new Date();
+  const daysIn = Math.floor((now - new Date('2026-09-01')) / (1000*60*60*24));
+  document.getElementById('page-sub-text').textContent = total>0
+    ? `${total} candidature${total>1?'s':''} · Alternance Sep. 2026`
+    : 'Commence à ajouter tes candidatures ci-dessous';
+
+  document.getElementById('count-label').textContent = filtered.length + ' résultat'+(filtered.length>1?'s':'');
+
+  // Table
+  const tbody = document.getElementById('table-body');
+  if(filtered.length===0){
+    tbody.innerHTML=`<tr><td colspan="5"><div class="empty"><div class="empty-icon">📋</div><div class="empty-title">Aucune candidature trouvée</div><div class="empty-sub">${data.length===0?'Ajoute ta première candidature ci-dessus':'Modifie ta recherche ou tes filtres'}</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(d=>{
+    const cfg = statusCfg[d.status]||statusCfg.envoye;
+    const hasNote = d.notes&&d.notes.trim().length>0;
+    const opts = Object.entries(statusCfg).map(([k,v])=>`<option value="${k}"${k===d.status?' selected':''}>${v.label}</option>`).join('');
+    return `<tr>
+      <td><div class="company-cell"><div class="co-name">${esc(d.company)}</div><div class="co-role">${esc(d.role)}</div></div></td>
+      <td>
+        <div class="badge ${cfg.cls}">
+          <span class="badge-dot"></span>
+          <select class="status-sel" onchange="changeStatus(${d.id},this.value)">${opts}</select>
+        </div>
+      </td>
+      <td><span class="date-cell">${formatDate(d.date)}</span></td>
+      <td>
+        <span class="notes-cell${hasNote?' has-note':''}" onclick="openNotes(${d.id})" style="cursor:pointer" title="${hasNote?esc(d.notes):'Ajouter des notes'}">
+          ${hasNote?esc(d.notes.substring(0,40))+(d.notes.length>40?'…':''):'<span style="color:var(--border2)">Ajouter…</span>'}
+        </span>
+      </td>
+      <td>
+        <div class="action-btns">
+          <button class="icon-btn" onclick="openNotes(${d.id})" title="Notes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="icon-btn del" onclick="deleteEntry(${d.id})" title="Supprimer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// Set today's date by default
+document.getElementById('inp-date').value = today();
+
+// Enter on company field
+document.getElementById('inp-company').addEventListener('keydown',e=>{ if(e.key==='Enter') addEntry(); });
+
+render();
+</script>
+</body>
+</html>
